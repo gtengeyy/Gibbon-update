@@ -1,0 +1,69 @@
+name: Deploy the site based on tag
+
+on:
+  push:
+    tags:
+      - "*.edtechsms.com"
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    env:
+      PORT: 80 # HTTP port
+      SECURE_PORT: 443 # HTTPS port
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Get the tag prefix (e.g., 'ehedd' from 'ehedd.teeet')
+        id: get_tag_prefix
+        run: |
+          FULL_TAG=${{ github.ref_name }}
+          TAG_PREFIX=$(echo "$FULL_TAG" | cut -d'.' -f1)
+          echo "Tag prefix: $TAG_PREFIX"
+          echo "TAG_PREFIX=$TAG_PREFIX" >> $GITHUB_ENV
+
+      - name: Display the extracted tag prefix
+        run: echo "The tag prefix is ${{ env.TAG_PREFIX }}"
+
+      - name: Deploy using tag prefix
+        run: |
+          echo "Deploying with the tag prefix: ${{ env.TAG_PREFIX }}"
+          # Add your deployment commands here using ${{ env.TAG_PREFIX }}
+
+      - name: Deploy to Server
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ secrets.SCALEWAY_HOST }}
+          username: ${{ secrets.SCALEWAY_USERNAME }}
+          key: ${{ secrets.SCALEWAY_SSHKEY }}
+          script: |
+            sudo mkdir -p /var/www/html/${{ env.TAG_PREFIX }}/uploads/reports/templates/
+
+            sudo cp -rp /var/www/html/${{ env.TAG_PREFIX }}/resources/templates/* /var/www/html/${{ env.TAG_PREFIX }}/uploads/reports/templates
+
+            sudo chmod -R 755 /var/www/html/${{ env.TAG_PREFIX }}/
+            sudo chmod -R 777 /var/www/html/${{ env.TAG_PREFIX }}/
+
+            echo "
+            <VirtualHost *:${{ env.PORT }}>
+                ServerName ${{ env.TAG_PREFIX }}.edtechsms.com
+                DocumentRoot /var/www/html/${{ env.TAG_PREFIX }}
+                <Directory /var/www/html/${{ env.TAG_PREFIX }}>
+                    Options Indexes FollowSymLinks
+                    AllowOverride All
+                    Require all granted
+                </Directory>
+            </VirtualHost>
+            " | sudo tee -a /etc/apache2/sites-available/${{ env.TAG_PREFIX }}_gibbon.conf > /dev/null
+
+            sudo a2ensite ${{ env.TAG_PREFIX }}_gibbon.conf
+            # sudo ln -s /etc/apache2/sites-available/${{ env.TAG_PREFIX }}_gibbon.conf /etc/apache2/sites-enabled/
+
+            sudo systemctl restart apache2
+
+            sudo certbot --apache -d ${{ env.TAG_PREFIX }}.edtechsms.com --email ashilekpeyedwardsena@gmail.com
+
+            sudo systemctl restart apache2
