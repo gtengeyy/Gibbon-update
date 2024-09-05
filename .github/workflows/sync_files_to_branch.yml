@@ -20,6 +20,6 @@ jobs:
           SSH_PRIVATE_KEY: ${{ secrets.SCALEWAY_SSHKEY }}
           REMOTE_HOST: ${{ secrets.SCALEWAY_HOST }}
           REMOTE_USER: ${{ secrets.SCALEWAY_USERNAME }}
-          TARGET: "/var/www/html/${{github.event.repository.branch}}"
+          TARGET: "/var/www/html/${{ github.ref_name }}/"
 
       # - name: Done
