@@ -5,6 +5,7 @@ on:
     branches:
       # when there is a push to any branch except the master branch
       - "!master"
+      - "*"
 
 jobs:
   deploy-files-to-branch:
