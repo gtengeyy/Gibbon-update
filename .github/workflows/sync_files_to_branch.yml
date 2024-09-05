@@ -22,4 +22,15 @@ jobs:
           REMOTE_USER: ${{ secrets.SCALEWAY_USERNAME }}
           TARGET: "/var/www/html/${{ github.ref_name }}/"
 
+      - name: Composer install in the repository
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ secrets.SCALEWAY_HOST }}
+          username: ${{ secrets.SCALEWAY_USERNAME }}
+          port: ${{ secrets.SCALEWAY_SSHPORT }}
+          key: ${{ secrets.SCALEWAY_SSHKEY }}
+          script: |
+            cd /var/www/html/${{ github.ref_name }}
+            composer install
+
       # - name: Done
