@@ -31,6 +31,6 @@ jobs:
           key: ${{ secrets.SCALEWAY_SSHKEY }}
           script: |
             cd /var/www/html/${{ github.ref_name }}
-            composer install
+            sudo composer install
 
       # - name: Done
