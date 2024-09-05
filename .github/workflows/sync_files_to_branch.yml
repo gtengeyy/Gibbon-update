@@ -3,8 +3,8 @@ name: "Deploy files to branch"
 on:
   push:
     branches:
-      # when there is a push to any branch
-      - "*"
+      # when there is a push to any branch except the master branch
+      - "!master"
 
 jobs:
   deploy-files-to-branch:
