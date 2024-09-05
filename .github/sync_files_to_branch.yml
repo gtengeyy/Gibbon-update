@@ -1,0 +1,25 @@
+name: "Deploy files to branch"
+
+on:
+  push:
+    branches:
+      # when there is a push to any branch
+      - "*"
+
+jobs:
+  deploy-files-to-branch:
+    name: Deploy to EC2 on master branch push
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v2
+
+      - name: Deploy files to branch
+        uses: easingthemes/ssh-deploy@main
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SCALEWAY_SSHKEY }}
+          REMOTE_HOST: ${{ secrets.SCALEWAY_HOST }}
+          REMOTE_USER: ${{ secrets.SCALEWAY_USERNAME }}
+          TARGET: "/var/www/html/${{github.event.repository.branch}}"
+
+      - name: Done
