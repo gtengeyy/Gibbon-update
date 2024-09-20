@@ -34,4 +34,7 @@ jobs:
             cd /var/www/html/${{ github.ref_name }}
             sudo composer install
 
+            sudo chmod -R 755 /var/www/html/${{ github.ref_name }}/
+            sudo chmod -R 777 /var/www/html/${{ github.ref_name }}/
+
       # - name: Done
